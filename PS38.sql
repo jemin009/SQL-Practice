@@ -185,5 +185,44 @@ order by 1,2 desc;
 -- Q9 -------------------------------------------------------------------------------------------------------------------
 
 /*
+Q9 — Artist Revenue Percentage 
 
+For every artist, calculate total revenue and the percentage of overall artist revenue contributed by that artist. 
+Display artist name, total revenue, and revenue percentage. 
+
+Tables: artist, album, track, invoice_line
 */
+
+select 
+	ar.name,
+	sum(il.quantity * il.unit_price) as total_revenue,
+	ROUND((SUM(il.quantity * il.unit_price)::numeric * 100 / SUM(SUM(il.quantity * il.unit_price)) OVER()::numeric), 2) AS revenue_percentage
+from artist ar
+
+join album al
+on ar.artist_id = al.artist_id 
+
+join track tr
+on al.album_id = tr.album_id
+
+join invoice_line il
+on tr.track_id = il.track_id 
+
+group by 1
+order by 2 desc;
+
+-- Q10 -------------------------------------------------------------------------------------------------------------------
+
+/*
+Q10 — Business Challenge  
+
+Find the highest-revenue artist or artists. 
+Display artist name, number of distinct albums, number of distinct tracks, total quantity sold, and total revenue. 
+
+Requirement: If multiple artists tie for the highest revenue, return all of them. 
+Do not use LIMIT 1. 
+
+Tables: ar st, album, track, invoice_line
+*/
+
+
