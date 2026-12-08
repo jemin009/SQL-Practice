@@ -222,7 +222,42 @@ Display artist name, number of distinct albums, number of distinct tracks, total
 Requirement: If multiple artists tie for the highest revenue, return all of them. 
 Do not use LIMIT 1. 
 
-Tables: ar st, album, track, invoice_line
+Tables: artist, album, track, invoice_line
 */
 
+with artist_revenue as (
+select 
+	ar.name,
+	count(distinct al.album_id) as number_of_distinct_albums,
+	count(distinct tr.track_id) as number_of_distinct_tracks,
+	sum(il.quantity) as total_quantity_sold,
+	sum(il.unit_price * il.quantity) as total_revenue
+from artist ar
 
+join album al
+on ar.artist_id = al.artist_id
+
+join track tr
+on al.album_id = tr.album_id 
+
+join invoice_line il
+on tr.track_id = il.track_id 
+
+group by 1
+),
+
+ranked_artists AS (
+    SELECT *,
+        DENSE_RANK() OVER (ORDER BY total_revenue DESC) AS revenue_rank
+    FROM artist_revenue
+)
+
+SELECT
+    name,
+    number_of_distinct_albums,
+    number_of_distinct_tracks,
+    total_quantity_sold,
+    total_revenue
+FROM ranked_artists
+
+WHERE revenue_rank = 1;
